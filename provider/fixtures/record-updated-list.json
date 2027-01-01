@@ -1,0 +1,12 @@
+{
+  "operation": "record_updated_list",
+  "response": {
+    "ids": [
+      {
+        "$fake": "hex",
+        "length": 18
+      }
+    ],
+    "latestDateCovered": "2027-01-01T00:00:00.000+0000"
+  }
+}

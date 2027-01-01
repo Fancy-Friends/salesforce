@@ -1,0 +1,20 @@
+{
+  "operation": "composite",
+  "response": {
+    "compositeResponse": [
+      {
+        "body": {
+          "id": {
+            "$fake": "hex",
+            "length": 18
+          },
+          "success": true,
+          "errors": []
+        },
+        "httpHeaders": {},
+        "httpStatusCode": 201,
+        "referenceId": "acct"
+      }
+    ]
+  }
+}

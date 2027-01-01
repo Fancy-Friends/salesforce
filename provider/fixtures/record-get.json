@@ -1,0 +1,22 @@
+{
+  "operation": "record_get",
+  "values": {
+    "record_id": {
+      "$fake": "hex",
+      "length": 18
+    }
+  },
+  "response": {
+    "attributes": {
+      "type": "Account",
+      "url": {
+        "$fake": "hex",
+        "length": 18
+      }
+    },
+    "Id": {
+      "$ref": "record_id"
+    },
+    "Name": "Acme"
+  }
+}

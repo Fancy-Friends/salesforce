@@ -1,0 +1,8 @@
+{
+  "operation": "record_create",
+  "response": {
+    "id": { "$fake": "hex", "length": 18 },
+    "success": true,
+    "errors": []
+  }
+}

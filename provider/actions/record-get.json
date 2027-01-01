@@ -1,0 +1,79 @@
+{
+  "operation": "record_get",
+  "kind": "record_get",
+  "title": "Get Salesforce record",
+  "description": "Read one record of any object, with the fields you name.",
+  "summary": "get a record",
+  "docs": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_get_field_values.htm",
+  "sideEffects": "none",
+  "request": {
+    "method": "GET",
+    "path": "/services/data/v68.0/sobjects/{sobject}/{recordId}"
+  },
+  "config": [
+    {
+      "type": "text",
+      "key": "sobject",
+      "label": "Object",
+      "required": true,
+      "placeholder": "Account",
+      "description": "The object's API name: Account, Contact, Lead, Opportunity, or a custom object such as Invoice__c.",
+      "send": {
+        "in": "path",
+        "as": "sobject",
+        "value": "string"
+      }
+    },
+    {
+      "type": "text",
+      "key": "recordId",
+      "label": "Record id",
+      "required": true,
+      "description": "The record's 15- or 18-character id, from record_create's data.id or a query.",
+      "send": {
+        "in": "path",
+        "as": "recordId",
+        "value": "string"
+      }
+    },
+    {
+      "type": "text",
+      "key": "fields",
+      "label": "Fields",
+      "placeholder": "Id,Name,Industry",
+      "description": "Comma-separated field API names. Blank returns every field the user can read.",
+      "send": {
+        "in": "query",
+        "as": "fields",
+        "value": "string",
+        "omitEmpty": true
+      }
+    }
+  ],
+  "outputShape": [
+    {
+      "path": "mode",
+      "type": "string",
+      "description": "Which estate this ran against: fake, sandbox or live."
+    },
+    {
+      "path": "data.Id",
+      "type": "string",
+      "description": "The record's 18-character id."
+    },
+    {
+      "path": "data.attributes",
+      "type": "object",
+      "description": "The record's type and REST url."
+    }
+  ],
+  "contract": {
+    "sends": [
+      "fields"
+    ],
+    "reads": [
+      "Id",
+      "attributes"
+    ]
+  }
+}

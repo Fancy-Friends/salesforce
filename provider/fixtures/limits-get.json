@@ -1,0 +1,9 @@
+{
+  "operation": "limits_get",
+  "response": {
+    "DailyApiRequests": {
+      "Max": 15000,
+      "Remaining": 14998
+    }
+  }
+}

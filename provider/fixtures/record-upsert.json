@@ -1,0 +1,12 @@
+{
+  "operation": "record_upsert",
+  "response": {
+    "id": {
+      "$fake": "hex",
+      "length": 18
+    },
+    "success": true,
+    "errors": [],
+    "created": true
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "operation": "query_more",
+  "kind": "query_more",
+  "title": "Next page of a Salesforce query",
+  "description": "Fetch the next page of a query or queryAll result.",
+  "summary": "get the next page of a query",
+  "docs": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "sideEffects": "none",
+  "request": {
+    "method": "GET",
+    "path": "/services/data/v68.0/query/{cursor}"
+  },
+  "config": [
+    {
+      "type": "text",
+      "key": "cursor",
+      "label": "Cursor",
+      "required": true,
+      "description": "The LAST segment of the previous page's nextRecordsUrl (01gD0000002HU6KIAW-2000).",
+      "send": {
+        "in": "path",
+        "as": "cursor",
+        "value": "string"
+      }
+    }
+  ],
+  "outputShape": [
+    {
+      "path": "mode",
+      "type": "string",
+      "description": "Which estate this ran against: fake, sandbox or live."
+    },
+    {
+      "path": "data.totalSize",
+      "type": "number",
+      "description": "How many records match in total, across every page."
+    },
+    {
+      "path": "data.done",
+      "type": "boolean",
+      "description": "TRUE when this page is the last. When FALSE, pass data.nextRecordsUrl to query_more."
+    },
+    {
+      "path": "data.records",
+      "type": "array",
+      "description": "The matching records, each with an `attributes` object (type and url) beside the selected fields."
+    },
+    {
+      "path": "data.nextRecordsUrl",
+      "type": "string",
+      "description": "Present only when done is FALSE: the cursor for query_more."
+    }
+  ],
+  "contract": {
+    "sends": [],
+    "reads": [
+      "totalSize",
+      "done",
+      "records",
+      "nextRecordsUrl"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "operation": "sobject_list",
+  "response": {
+    "encoding": "UTF-8",
+    "maxBatchSize": 200,
+    "sobjects": [
+      {
+        "name": "Account",
+        "label": "Account",
+        "custom": false,
+        "createable": true,
+        "updateable": true,
+        "queryable": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "$comment": "THE hand-written part. Four packages -- ui, js, php, py -- are generated from this directory and are never edited. Fix this file, then regenerate.",
+
+  "connectorApi": 1,
+
+  "service": "salesforce",
+  "title": "Salesforce",
+  "domain": "crm",
+  "docs": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/intro_rest.htm",
+  "summary": "Create, read, update, upsert, delete and query any Salesforce record -- standard or custom object -- from a workflow or a Laravel app, against the customer's own org.",
+
+  "auth": "oauth2",
+  "requires": ["accessToken", "instanceHost"],
+  "$requiresComment": "What a REMOTE CALL cannot proceed without: the access token, and the HOST it is valid at. clientId and clientSecret obtain and refresh a token; they are never sent with an API request.",
+
+  "authorize": {
+    "kind": "bearer",
+    "credential": "accessToken",
+    "hostCredentials": { "instance_host": "instanceHost" },
+    "hostAllow": [".my.salesforce.com"],
+    "$comment": "The token is valid at ONE org's host, which Salesforce names in the token response as instance_url (https://acme.my.salesforce.com). The host is a CREDENTIAL of the connection, and because it decides where the bearer token is sent it is held to hostAllow in every runtime before a request leaves: a stored value of anything but a *.my.salesforce.com hostname is refused by name. Store the HOST of instance_url -- no scheme, no path. ONE suffix covers every org type, because each is a partition under it: production acme.my.salesforce.com, a sandbox acme--dev.sandbox.my.salesforce.com, scratch, develop (Developer Edition), demo, patch and trailblaze orgs, and Government Cloud (help: xcloud.domain_name_url_formats, xcloud.domain_name_partitioned_domains). A legacy instanced host (na1.salesforce.com) is refused on purpose: the release update \"Update Instanced URLs in API Traffic\" requires the org's My Domain, enforced in production from January 2027. NOT allowed, because no Salesforce page was found naming them: a salesforce.mil (Government Cloud Plus - Defense) host and Salesforce on Alibaba Cloud -- each is one verified suffix away when an org needs it."
+  },
+
+  "oauth": {
+    "flow": "authorization_code",
+    "authorizeUrl": "https://login.salesforce.com/services/oauth2/authorize",
+    "tokenUrl": "https://login.salesforce.com/services/oauth2/token",
+    "revoke": { "url": "https://login.salesforce.com/services/oauth2/revoke", "param": "token", "scope": "grant" },
+    "scopes": ["api", "refresh_token"],
+    "pkce": "S256",
+    "accessTokenCredential": "accessToken",
+    "refreshTokenCredential": "refreshToken",
+    "refreshTokenRotates": true,
+    "accessTokenTtlSeconds": null,
+    "$ttlComment": "null, considered: no documented token response carries expires_in. Salesforce: \"The connected app's session timeout value determines when an access token is no longer valid\" (help: xcloud.remoteaccess_oauth_refresh_token_flow). A host refreshes on a 401, not on a clock.",
+    "$refreshTokenRotates": "TRUE. Every External Client App or connected app created since July 2026 has refresh token rotation \"auto-enabled and locked\" (release notes, rn_security_oauth_controls_new_apps, release 262; KB 005390912). A rotated-out token replayed \"invalidates the current refresh token and any associated access tokens\" -- the grant is gone and the user must sign in again -- and two refreshes of one token at once fail with \"Token request is already being processed\". So never retry a refresh whose reply was not persisted, and never refresh one connection concurrently. Unused refresh tokens also expire after 30 days idle (from 2026-11-04 in production).",
+    "$comment": "The package DECLARES the dance and does not perform it. The token response carries instance_url: the host stores its HOST as instanceHost, beside the tokens. login.salesforce.com serves most orgs (test.salesforce.com for a sandbox), but the org's own My Domain login URL -- https://acme.my.salesforce.com/services/oauth2/authorize -- is Salesforce's recommended host, and Government Cloud accepts ONLY that (help: xcloud.remoteaccess_oauth_endpoints; KB 000386092). Read 2027-01-01 against Winter '27 (API 68.0)."
+  },
+
+  "sandbox": "separate-account",
+  "baseUrls": {
+    "live": "https://{instance_host}",
+    "sandbox": "https://{instance_host}"
+  },
+  "sandboxNote": "Salesforce's test estate is a SANDBOX ORG or a free Developer Edition org: a separate org with its own users, data and OAuth grant, at its own host (acme--dev.sandbox.my.salesforce.com). The host is the connection's credential, so a sandbox is a different connection, not a different URL in this definition. A production token pointed at a node marked sandbox still reaches production -- the host it was issued for decides.",
+
+  "encoding": "json",
+
+  "setup": [
+    {
+      "title": "Create an External Client App with OAuth",
+      "detail": "In Setup, open External Client App Manager and create a new app. Enable OAuth, set the callback URL to {{oauthRedirectUrl}}, select the scopes \"Manage user data via APIs (api)\" and \"Perform requests at any time (refresh_token, offline_access)\", and keep PKCE required.",
+      "url": "https://help.salesforce.com/s/articleView?id=xcloud.create_a_local_external_client_app.htm&type=5",
+      "copy": [{ "label": "Callback URL", "value": "{{oauthRedirectUrl}}" }]
+    },
+    {
+      "title": "Copy the consumer key and secret",
+      "detail": "On the app's Settings tab, under OAuth Settings, open Consumer Key and Secret and copy both.",
+      "url": "https://help.salesforce.com/s/articleView?id=xcloud.create_a_local_external_client_app.htm&type=5",
+      "fields": ["clientId", "clientSecret"]
+    },
+    {
+      "title": "Store the instance host with the tokens",
+      "detail": "When an org finishes the OAuth flow, the token response carries instance_url (https://acme.my.salesforce.com). Store its HOST -- acme.my.salesforce.com -- as the connection's instance host, beside the access and refresh tokens. Every API call for that org goes there.",
+      "url": "https://help.salesforce.com/s/articleView?id=xcloud.remoteaccess_oauth_web_server_flow.htm&type=5",
+      "fields": ["instanceHost"]
+    },
+    {
+      "title": "Connect an org and check a read",
+      "detail": "Sign in to a Salesforce org through {{appName}}'s OAuth flow, then run a read.",
+      "url": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/intro_rest.htm",
+      "actor": "agent",
+      "prompt": "Using {{appName}}'s {{connector}} connection, run limits_get and report the DailyApiRequests Max and Remaining it returns, and the host the call went to.",
+      "done": "limits_get answers from the connected org's own *.my.salesforce.com host."
+    }
+  ],
+
+  "credentialFields": [
+    {
+      "key": "clientId",
+      "label": "Consumer key",
+      "scope": "provider",
+      "secret": false,
+      "help": "From your External Client App's OAuth settings. ONE value for the whole installation -- the same app serves every connected org."
+    },
+    {
+      "key": "clientSecret",
+      "label": "Consumer secret",
+      "scope": "provider",
+      "secret": true,
+      "help": "From the same page. Used to exchange the code and to refresh; never sent with an API request."
+    },
+    {
+      "key": "accessToken",
+      "label": "Access token",
+      "scope": "account",
+      "secret": true,
+      "help": "Obtained by the host's OAuth exchange, PER CONNECTED ORG. Its lifetime is the org's session timeout, and the token response does not say how long that is -- refresh on a 401 rather than on a clock."
+    },
+    {
+      "key": "instanceHost",
+      "label": "Instance host",
+      "scope": "account",
+      "secret": false,
+      "placeholder": "acme.my.salesforce.com",
+      "help": "The HOST of instance_url from the token response -- acme.my.salesforce.com, with no https:// and no path. Every API call goes here, and anything that is not a *.my.salesforce.com hostname is refused before the token is sent."
+    },
+    {
+      "key": "refreshToken",
+      "label": "Refresh token",
+      "scope": "account",
+      "secret": true,
+      "optional": true,
+      "help": "Also per org. Mints access tokens until the grant is revoked or the app's refresh token policy expires it."
+    }
+  ]
+}

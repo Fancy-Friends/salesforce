@@ -1,0 +1,101 @@
+{
+  "operation": "record_upsert",
+  "kind": "record_upsert",
+  "title": "Upsert Salesforce record",
+  "description": "Create or update one record by an external id field: updated when a record has that value, created when none does.",
+  "summary": "upsert a record",
+  "docs": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_upsert.htm",
+  "sideEffects": "idempotent",
+  "$sideEffectsComment": "The write a retry cannot compound: the external id decides which record, so a second call updates the record the first one created.",
+  "request": {
+    "method": "PATCH",
+    "path": "/services/data/v68.0/sobjects/{sobject}/{externalIdField}/{externalId}",
+    "encoding": "json"
+  },
+  "config": [
+    {
+      "type": "text",
+      "key": "sobject",
+      "label": "Object",
+      "required": true,
+      "placeholder": "Account",
+      "description": "The object's API name: Account, Contact, Lead, Opportunity, or a custom object such as Invoice__c.",
+      "send": {
+        "in": "path",
+        "as": "sobject",
+        "value": "string"
+      }
+    },
+    {
+      "type": "text",
+      "key": "externalIdField",
+      "label": "External id field",
+      "required": true,
+      "placeholder": "External_Id__c",
+      "description": "The API name of a field marked External ID on the object (or Id).",
+      "send": {
+        "in": "path",
+        "as": "externalIdField",
+        "value": "string"
+      }
+    },
+    {
+      "type": "text",
+      "key": "externalId",
+      "label": "External id",
+      "required": true,
+      "description": "The value to match on.",
+      "send": {
+        "in": "path",
+        "as": "externalId",
+        "value": "string"
+      }
+    },
+    {
+      "type": "json",
+      "key": "fields",
+      "label": "Fields",
+      "required": true,
+      "description": "The record's fields as a JSON object. Do not repeat the external id field here. For example {\"Name\": \"Acme\", \"NumberOfEmployees\": 40}.",
+      "send": {
+        "in": "body",
+        "as": "fields",
+        "value": "json",
+        "spread": true
+      }
+    }
+  ],
+  "outputShape": [
+    {
+      "path": "mode",
+      "type": "string",
+      "description": "Which estate this ran against: fake, sandbox or live."
+    },
+    {
+      "path": "data.id",
+      "type": "string",
+      "description": "The record's id."
+    },
+    {
+      "path": "data.created",
+      "type": "boolean",
+      "description": "TRUE when a record was created, FALSE when one was updated."
+    },
+    {
+      "path": "data.success",
+      "type": "boolean",
+      "description": "TRUE when the write succeeded."
+    }
+  ],
+  "contract": {
+    "sends": [
+      "fields"
+    ],
+    "reads": [
+      "id",
+      "created",
+      "success",
+      "errors"
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "operation": "composite",
+  "kind": "composite",
+  "title": "Salesforce composite request",
+  "description": "Run up to 25 REST subrequests in one call, where later ones can use earlier results (@{refId.id}), optionally all-or-nothing.",
+  "summary": "run several requests in one call",
+  "docs": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_composite_composite.htm",
+  "sideEffects": "unsafe-to-replay",
+  "$sideEffectsComment": "The subrequests are whatever the caller wrote, creates included, and the call takes no idempotency key.",
+  "request": {
+    "method": "POST",
+    "path": "/services/data/v68.0/composite",
+    "encoding": "json"
+  },
+  "config": [
+    {
+      "type": "json",
+      "key": "compositeRequest",
+      "label": "Subrequests",
+      "required": true,
+      "description": "A JSON array of subrequests, each with method, url, referenceId and (for a write) body -- for example [{\"method\": \"POST\", \"url\": \"/services/data/v68.0/sobjects/Account\", \"referenceId\": \"acct\", \"body\": {\"Name\": \"Acme\"}}].",
+      "send": {
+        "in": "body",
+        "as": "compositeRequest",
+        "value": "json"
+      }
+    },
+    {
+      "type": "switch",
+      "key": "allOrNone",
+      "label": "All or none",
+      "description": "Roll every subrequest back when one fails.",
+      "send": {
+        "in": "body",
+        "as": "allOrNone",
+        "value": "boolean",
+        "omitEmpty": true
+      }
+    }
+  ],
+  "outputShape": [
+    {
+      "path": "mode",
+      "type": "string",
+      "description": "Which estate this ran against: fake, sandbox or live."
+    },
+    {
+      "path": "data.compositeResponse",
+      "type": "array",
+      "description": "One result per subrequest: body, httpHeaders, httpStatusCode and referenceId."
+    }
+  ],
+  "contract": {
+    "sends": [
+      "compositeRequest",
+      "allOrNone"
+    ],
+    "reads": [
+      "compositeResponse"
+    ]
+  }
+}

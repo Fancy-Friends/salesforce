@@ -1,0 +1,16 @@
+{
+  "operation": "record_deleted_list",
+  "response": {
+    "deletedRecords": [
+      {
+        "id": {
+          "$fake": "hex",
+          "length": 18
+        },
+        "deletedDate": "2027-01-01T00:00:00.000+0000"
+      }
+    ],
+    "earliestDateAvailable": "2026-12-17T00:00:00.000+0000",
+    "latestDateCovered": "2027-01-01T00:00:00.000+0000"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "operation": "sobject_list",
+  "kind": "sobject_list",
+  "title": "List Salesforce objects",
+  "description": "List every object in the org the user can see, with what each allows (describeGlobal).",
+  "summary": "list the org's objects",
+  "docs": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_describeGlobal.htm",
+  "sideEffects": "none",
+  "request": {
+    "method": "GET",
+    "path": "/services/data/v68.0/sobjects"
+  },
+  "config": [],
+  "outputShape": [
+    {
+      "path": "mode",
+      "type": "string",
+      "description": "Which estate this ran against: fake, sandbox or live."
+    },
+    {
+      "path": "data.sobjects",
+      "type": "array",
+      "description": "One entry per object: name, label, custom, createable, updateable, queryable and more."
+    }
+  ],
+  "contract": {
+    "sends": [],
+    "reads": [
+      "encoding",
+      "maxBatchSize",
+      "sobjects"
+    ]
+  }
+}

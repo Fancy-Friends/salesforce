@@ -1,0 +1,17 @@
+{
+  "operation": "sobject_describe",
+  "response": {
+    "name": "Account",
+    "label": "Account",
+    "fields": [
+      {
+        "name": "Name",
+        "label": "Account Name",
+        "type": "string",
+        "nillable": false,
+        "createable": true,
+        "updateable": true
+      }
+    ]
+  }
+}

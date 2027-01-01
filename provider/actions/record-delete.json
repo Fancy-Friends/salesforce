@@ -1,0 +1,52 @@
+{
+  "operation": "record_delete",
+  "kind": "record_delete",
+  "title": "Delete Salesforce record",
+  "description": "Delete one record of any object. It goes to the org's Recycle Bin.",
+  "summary": "delete a record",
+  "docs": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_delete_record.htm",
+  "sideEffects": "idempotent",
+  "$sideEffectsComment": "Deleting a record that is already deleted answers 404 (ENTITY_IS_DELETED) and removes nothing else, so a retry cannot compound.",
+  "request": {
+    "method": "DELETE",
+    "path": "/services/data/v68.0/sobjects/{sobject}/{recordId}"
+  },
+  "config": [
+    {
+      "type": "text",
+      "key": "sobject",
+      "label": "Object",
+      "required": true,
+      "placeholder": "Account",
+      "description": "The object's API name: Account, Contact, Lead, Opportunity, or a custom object such as Invoice__c.",
+      "send": {
+        "in": "path",
+        "as": "sobject",
+        "value": "string"
+      }
+    },
+    {
+      "type": "text",
+      "key": "recordId",
+      "label": "Record id",
+      "required": true,
+      "description": "The record's 15- or 18-character id, from record_create's data.id or a query.",
+      "send": {
+        "in": "path",
+        "as": "recordId",
+        "value": "string"
+      }
+    }
+  ],
+  "outputShape": [
+    {
+      "path": "mode",
+      "type": "string",
+      "description": "Which estate this ran against. Salesforce answers 204 with no body, so this is the only thing published."
+    }
+  ],
+  "contract": {
+    "sends": [],
+    "reads": []
+  }
+}

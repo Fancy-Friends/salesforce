@@ -1,0 +1,66 @@
+{
+  "operation": "query_all",
+  "kind": "query_all",
+  "title": "Query Salesforce including deleted",
+  "description": "Run a SOQL query that also returns deleted and archived records (queryAll).",
+  "summary": "run a SOQL query including deleted records",
+  "docs": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_queryall.htm",
+  "sideEffects": "none",
+  "request": {
+    "method": "GET",
+    "path": "/services/data/v68.0/queryAll"
+  },
+  "config": [
+    {
+      "type": "textarea",
+      "key": "q",
+      "label": "SOQL query",
+      "required": true,
+      "placeholder": "SELECT Id, Name FROM Account WHERE LastModifiedDate = TODAY",
+      "description": "A SOQL query. Salesforce answers at most 2,000 records per page; the rest are fetched with query_more.",
+      "send": {
+        "in": "query",
+        "as": "q",
+        "value": "string"
+      }
+    }
+  ],
+  "outputShape": [
+    {
+      "path": "mode",
+      "type": "string",
+      "description": "Which estate this ran against: fake, sandbox or live."
+    },
+    {
+      "path": "data.totalSize",
+      "type": "number",
+      "description": "How many records match in total, across every page."
+    },
+    {
+      "path": "data.done",
+      "type": "boolean",
+      "description": "TRUE when this page is the last. When FALSE, pass data.nextRecordsUrl to query_more."
+    },
+    {
+      "path": "data.records",
+      "type": "array",
+      "description": "The matching records, each with an `attributes` object (type and url) beside the selected fields."
+    },
+    {
+      "path": "data.nextRecordsUrl",
+      "type": "string",
+      "description": "Present only when done is FALSE: the cursor for query_more."
+    }
+  ],
+  "contract": {
+    "sends": [
+      "q"
+    ],
+    "reads": [
+      "totalSize",
+      "done",
+      "records",
+      "nextRecordsUrl"
+    ]
+  }
+}
