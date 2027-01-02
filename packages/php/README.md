@@ -2,21 +2,87 @@
 
 [![Fancified](art/fancified.svg)](https://particle.academy)
 
-Salesforce for [fancy-flow][flow] — as **four imported, versioned packages**, one
-per runtime. Not vendored source: a copy cannot be upgraded, and third-party APIs
-change.
+Salesforce as **four imported, versioned packages**, one per runtime: PHP (plain,
+with a Laravel facade when Laravel is there), Node, Python, and a `ui` package for
+[fancy-flow][flow]. Each works standalone, in any project; fancy-flow is optional.
+Not vendored source: a copy cannot be upgraded, and third-party APIs change.
 
 [flow]: https://github.com/Particle-Academy/fancy-flow
 
 | Runtime | Package | Install |
 |---|---|---|
-| Authoring surface (every host) | `@particle-academy/salesforce-ui` | `npm install @particle-academy/salesforce-ui` |
+| PHP 8.4+, any project (Laravel facade included) | `particle-academy/salesforce-php` | `composer require particle-academy/salesforce-php` |
 | Node | `@particle-academy/salesforce-js` | `npm install @particle-academy/salesforce-js` |
-| PHP 8.4+ | `particle-academy/salesforce-php` | `composer require particle-academy/salesforce-php` |
 | Python 3.11+ | `fancy-salesforce` | `pip install fancy-salesforce` |
+| fancy-flow authoring surface | `@particle-academy/salesforce-ui` | `npm install @particle-academy/salesforce-ui` |
 
-The `ui` package is the editor surface and is React on every host — a PHP or
-Python project installs it *and* its own runtime package, and never the `js` one.
+The `ui` package is the fancy-flow editor surface and is React on every host — a
+PHP or Python project using fancy-flow installs it *and* its own runtime package,
+and never the `js` one. Without fancy-flow you do not need it.
+
+## Use it
+
+Each package stands on its own. None of them needs a framework, and [fancy-flow][flow]
+is optional: it is what the `ui` package plugs into, not something the runtime
+packages depend on. Every example below runs in `fake` mode, so it works on a fresh
+install before you have an account; drop the mode (or set it to `live`) and pass
+credentials to reach Salesforce.
+
+### PHP — any project
+
+```php
+use ParticleAcademy\Salesforce\SalesforceClient;
+
+$client = new SalesforceClient(mode: 'fake');
+
+$result = $client->queryAll([
+    'q' => 'SELECT Id, Name FROM Account WHERE LastModifiedDate = TODAY',
+]);
+
+$result->data; // the payload
+```
+
+One method per operation, or `$client->call('query_all', [...])` by name. A real
+call takes `new SalesforceClient(mode: 'live', credentials: [...])`. Composer installs no
+Laravel package for this.
+
+### PHP — with Laravel
+
+The service provider and the facade are discovered automatically; nothing else changes.
+
+```php
+use ParticleAcademy\Salesforce\Laravel\Salesforce;
+
+$result = Salesforce::queryAll([
+    'q' => 'SELECT Id, Name FROM Account WHERE LastModifiedDate = TODAY',
+]);
+```
+
+Credentials and the mode are read from `config('connectors.salesforce')`, filled from the
+environment (`SALESFORCE_MODE` and the credential variables);
+`php artisan vendor:publish --tag=salesforce-config` copies the file to
+`config/connectors/salesforce.php`. In a test, `Salesforce::fake()`
+answers every call from the faker and records it for `assertSent`.
+
+### Node
+
+```ts
+import { salesforceQueryAll } from "@particle-academy/salesforce-js";
+
+const result = await salesforceQueryAll({ config: {
+  "q": "SELECT Id, Name FROM Account WHERE LastModifiedDate = TODAY"
+}, mode: "fake" });
+```
+
+### Python
+
+```python
+from fancy_salesforce import query_all
+
+result = query_all({
+    "q": "SELECT Id, Name FROM Account WHERE LastModifiedDate = TODAY",
+}, mode="fake")
+```
 
 ## What it costs you
 
@@ -35,9 +101,9 @@ Everything below is generated from `provider/manifest.json`, so it cannot disagr
 
 ### On Salesforce's side
 
-1. **Create an External Client App with OAuth** — In Setup, open External Client App Manager and create a new app. Enable OAuth, set the callback URL to **your host's OAuth redirect URL**, select the scopes "Manage user data via APIs (api)" and "Perform requests at any time (refresh_token, offline_access)", and keep PKCE required. ([help.salesforce.com](https://help.salesforce.com/s/articleView?id=xcloud.create_a_local_external_client_app.htm&type=5))
+1. **Create an External Client App with OAuth** — In Setup, open External Client App Manager and create a new app. Enable OAuth, set the callback URL to **your host's OAuth redirect URL**, select the scopes "Manage user data via APIs (api)" and "Perform requests at any time (refresh_token, offline_access)". It must be an External Client App: Salesforce has blocked creating new connected apps since Spring '26. On any app created since July 2026, PKCE (S256), refresh token rotation and a 30-day idle expiry for refresh tokens are switched on and cannot be turned off. ([help.salesforce.com](https://help.salesforce.com/s/articleView?id=xcloud.create_a_local_external_client_app.htm&type=5))
 2. **Copy the consumer key and secret** — On the app's Settings tab, under OAuth Settings, open Consumer Key and Secret and copy both. ([help.salesforce.com](https://help.salesforce.com/s/articleView?id=xcloud.create_a_local_external_client_app.htm&type=5))
-3. **Store the instance host with the tokens** — When an org finishes the OAuth flow, the token response carries instance_url (https://acme.my.salesforce.com). Store its HOST -- acme.my.salesforce.com -- as the connection's instance host, beside the access and refresh tokens. Every API call for that org goes there. ([help.salesforce.com](https://help.salesforce.com/s/articleView?id=xcloud.remoteaccess_oauth_web_server_flow.htm&type=5))
+3. **Store the instance host with the tokens** — When an org finishes the OAuth flow, the token response carries instance_url (https://acme.my.salesforce.com). Store its HOST -- acme.my.salesforce.com -- as the connection's instance host, beside the access and refresh tokens. Every API call for that org goes there. Refresh tokens ROTATE: every refresh returns a new one, which must replace the stored one before anything else happens. Never retry a refresh whose answer was not stored, and never refresh one connection twice at once -- a used refresh token sent again revokes the whole grant, and the user has to sign in again. A refresh token unused for 30 days expires. ([help.salesforce.com](https://help.salesforce.com/s/articleView?id=xcloud.remoteaccess_oauth_web_server_flow.htm&type=5))
 4. **Connect an org and check a read** — Sign in to a Salesforce org through **your app's name**'s OAuth flow, then run a read. ([developer.salesforce.com](https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/intro_rest.htm))
 
 Every step in full — who does it, what to paste, which credentials it yields, and how you know it worked — is in [SETUP.md](SETUP.md).

@@ -49,6 +49,22 @@ would be a version nobody could reason about.
   twice at once: a replayed token revokes the whole grant. The token
   response carries no lifetime; refresh on a 401.
 
+- **Any PHP project, Laravel or not.** `ParticleAcademy\Salesforce\SalesforceClient`
+  takes its mode and credentials as plain constructor values and has one
+  method per operation — `(new SalesforceClient(mode: 'fake'))->queryAll([...])`
+  — or `call('query_all', [...])` by name. It needs no framework; Laravel is
+  suggested, never required. With Laravel, the `Salesforce` facade, its
+  `fake()` and the service provider are that same client underneath.
+  `Laravel\SalesforceClient` remains as a deprecated alias taking the old
+  settings array.
+- **A CI job that keeps it true**: the package is installed into an empty
+  project with no dev dependencies, and fails if a `laravel/*` or
+  `illuminate/*` package came along, if Illuminate is used outside
+  `src/Laravel/`, or if a fake call through the plain client does not answer.
+- **The README shows one call four ways** — plain PHP, the Laravel facade,
+  Node, Python — and says what is true: each package stands alone, and
+  fancy-flow is optional.
+
 ### Not yet
 
 - Triggers. Salesforce delivers change events over the Pub/Sub API (gRPC)

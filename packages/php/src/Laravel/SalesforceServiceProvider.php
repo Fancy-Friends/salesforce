@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ParticleAcademy\Salesforce\Laravel;
 
+use ParticleAcademy\Salesforce\SalesforceClient as Client;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +23,10 @@ final class SalesforceServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../../config/salesforce.php', 'connectors.salesforce');
 
+        $this->app->singleton(Client::class, static fn ($app): Client => Client::fromSettings(
+            (array) $app['config']->get('connectors.salesforce', []),
+        ));
+        // The deprecated Laravel\SalesforceClient name, for apps that type-hinted it.
         $this->app->singleton(SalesforceClient::class, static fn ($app): SalesforceClient => new SalesforceClient(
             (array) $app['config']->get('connectors.salesforce', []),
         ));
