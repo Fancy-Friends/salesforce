@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ParticleAcademy\Salesforce\Laravel;
 
+use ParticleAcademy\Salesforce\SalesforceClient;
 use Illuminate\Support\Facades\Facade;
 use ParticleAcademy\Connectors\ConnectorResult;
 
@@ -13,10 +14,27 @@ use ParticleAcademy\Connectors\ConnectorResult;
  */
 
 /**
- * Salesforce, the Laravel way: Salesforce::call('<operation>', [...]) runs an action, and
- * Salesforce::fake() answers every call from the connector's faker and records it.
+ * Salesforce, the Laravel way: Salesforce::composite([...]), or Salesforce::call('<operation>', [...]), runs an action, and
+ * Salesforce::fake() answers every call from the connector's faker and records it. Both
+ * are the plain-PHP SalesforceClient underneath, which needs no framework at all.
  *
  * @method static ConnectorResult call(string $operation, array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult composite(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult limitsGet(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult queryAll(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult queryMore(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult query(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult recentList(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult recordCreate(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult recordDelete(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult recordDeletedList(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult recordGet(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult recordUpdate(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult recordUpdatedList(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult recordUpsert(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult search(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult sobjectDescribe(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult sobjectList(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
  * @method static void assertSent(string $operation, ?callable $callback = null)
  * @method static void assertNotSent(string $operation, ?callable $callback = null)
  * @method static void assertNothingSent()
@@ -27,7 +45,7 @@ final class Salesforce extends Facade
     /** Swap in the fake: no request leaves the app, and every call is recorded. */
     public static function fake(): SalesforceFake
     {
-        $fake = new SalesforceFake((array) static::$app['config']->get('connectors.salesforce', []));
+        $fake = SalesforceFake::fromSettings((array) static::$app['config']->get('connectors.salesforce', []));
         static::swap($fake);
 
         return $fake;

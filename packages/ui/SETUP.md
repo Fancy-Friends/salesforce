@@ -5,7 +5,7 @@ came from. Words in **bold** are values from YOUR app, filled in where a host sh
 
 ## 1. Create an External Client App with OAuth
 
-In Setup, open External Client App Manager and create a new app. Enable OAuth, set the callback URL to **your host's OAuth redirect URL**, select the scopes "Manage user data via APIs (api)" and "Perform requests at any time (refresh_token, offline_access)", and keep PKCE required.
+In Setup, open External Client App Manager and create a new app. Enable OAuth, set the callback URL to **your host's OAuth redirect URL**, select the scopes "Manage user data via APIs (api)" and "Perform requests at any time (refresh_token, offline_access)". It must be an External Client App: Salesforce has blocked creating new connected apps since Spring '26. On any app created since July 2026, PKCE (S256), refresh token rotation and a 30-day idle expiry for refresh tokens are switched on and cannot be turned off.
 
 **Copy:**
 
@@ -23,7 +23,7 @@ Source: [help.salesforce.com](https://help.salesforce.com/s/articleView?id=xclou
 
 ## 3. Store the instance host with the tokens
 
-When an org finishes the OAuth flow, the token response carries instance_url (https://acme.my.salesforce.com). Store its HOST -- acme.my.salesforce.com -- as the connection's instance host, beside the access and refresh tokens. Every API call for that org goes there.
+When an org finishes the OAuth flow, the token response carries instance_url (https://acme.my.salesforce.com). Store its HOST -- acme.my.salesforce.com -- as the connection's instance host, beside the access and refresh tokens. Every API call for that org goes there. Refresh tokens ROTATE: every refresh returns a new one, which must replace the stored one before anything else happens. Never retry a refresh whose answer was not stored, and never refresh one connection twice at once -- a used refresh token sent again revokes the whole grant, and the user has to sign in again. A refresh token unused for 30 days expires.
 
 **Yields:** `instanceHost`
 
